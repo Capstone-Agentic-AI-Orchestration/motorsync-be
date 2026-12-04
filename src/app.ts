@@ -29,11 +29,12 @@ app.post('/inquiries', (req, res) => {
   }
 
   const inquiry = body as Record<string, unknown>;
-  const { name, email, phone, message } = inquiry;
+  const { name, phone, message } = inquiry;
+  const email = typeof inquiry.email === 'string' ? inquiry.email.trim() : inquiry.email;
   if (
     typeof name !== 'string' || name.trim().length === 0 || name.trim().length > 100 ||
-    typeof email !== 'string' || email.trim().length === 0 || email.trim().length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+    typeof email !== 'string' || email.length === 0 || email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     typeof message !== 'string' || message.trim().length === 0 || message.trim().length > 5000
   ) {
     return res.status(400).json({ error: 'Please check your name, email, and message.' });
@@ -46,7 +47,7 @@ app.post('/inquiries', (req, res) => {
     }
   }
 
-  return res.status(201).json({ message: 'Thanks for your inquiry. We have received your message.' });
+  return res.status(201).json({ message: 'Thanks for reaching out to MotorSync.' });
 });
 
 // Malformed JSON is a client error; do not expose parser details.
