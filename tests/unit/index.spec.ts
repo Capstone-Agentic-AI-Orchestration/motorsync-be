@@ -17,18 +17,20 @@ describe('motorsync-be', () => {
   it('accepts a valid inquiry without claiming delivery or retention', async () => {
     const res = await request(app).post('/inquiries').send({
       name: 'Alex Rider',
-      email: 'alex@example.com',
+      email: '  alex@example.com  ',
       phone: '+1 (555) 123-4567',
       message: 'Could you check my brakes?',
     });
 
     expect(res.status).toBe(201);
-    expect(res.body).toEqual({ message: 'Thanks for your inquiry. We have received your message.' });
+    expect(res.body).toEqual({ message: 'Thanks for reaching out to MotorSync.' });
+      expect(res.body.message).not.toMatch(/received|delivered|saved|stored|retained/i);
   });
 
   it.each([
     [{ name: '', email: 'alex@example.com', message: 'Hello' }],
     [{ name: 'Alex', email: 'invalid', message: 'Hello' }],
+    [{ name: 'Alex', email: '  invalid  ', message: 'Hello' }],
     [{ name: 'Alex', email: 'alex@example.com', message: ' ' }],
     [{ name: 'Alex', email: 'alex@example.com', phone: 'call me', message: 'Hello' }],
     [{ name: 'x'.repeat(101), email: 'alex@example.com', message: 'Hello' }],
